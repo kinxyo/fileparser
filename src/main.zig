@@ -27,31 +27,21 @@ pub fn main() !void {
         fmt.flush();
     }
 
-    var selected: usize = 0;
-    var dir: mods.Dir = .init();
-    defer dir.deinit(allocator);
+    var dir: mods.Dir = try .init(allocator, ".");
+    defer dir.deinit();
 
-    try dir.create(allocator, true, selected);
+    // RENDER LOOP
     while (true) {
         fmt.print(fmt.CLEAR_SCREEN);
 
-        dir.stat();
-        try dir.print(selected);
+        try dir.print();
 
-        const key = try stdin.takeByte();
+        const key = stdin.takeByte() catch 'q';
         if (key == 'q') break;
-        if (key == 'k' and selected > 0) selected -= 1;
-        if (key == 'j' and selected < dir.list.items.len - 1) selected += 1;
-        if (key == 'h') {
-            selected = 0;
-            dir.level -= 1;
-            try dir.create(allocator, true, selected);
-        }
-        if (key == 'l') {
-            dir.level += 1;
-            try dir.create(allocator, false, selected);
-            selected = 0;
-        }
+        if (key == 'k' and dir.select > 0) dir.select -= 1;
+        if (key == 'j' and dir.select < dir.list.len - 1) dir.select += 1;
+        if (key == 'l') try dir.navigateFwd();
+        if (key == 'h') try dir.navigateBck();
     }
 
     fmt.flush();

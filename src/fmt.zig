@@ -35,6 +35,15 @@ pub fn printf(comptime fmt: []const u8, args: anytype) void {
     stdout.print(fmt, args) catch {};
 }
 
+pub fn err(comptime fmt: []const u8, args: anytype) void {
+    stdout.writeAll("\x1b[31m") catch {};
+    stdout.print(fmt, args) catch {};
+    stdout.writeAll("\x1b[0m") catch {};
+    stdout.flush() catch {};
+    std.process.exit(1);
+    return;
+}
+
 pub fn flush() void {
     stdout.flush() catch {};
 }
